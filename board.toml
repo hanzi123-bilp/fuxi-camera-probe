@@ -179,7 +179,6 @@ kernel_args = [
   "offline-legacy-gop=1",
   "offline-legacy-unit-scale=3",
   "offline-legacy-pm=1",
-  "offline-legacy-validate=1",
   "offline-legacy-transfer=1",
   "offline-legacy-cpu-present=1",
   "offline-legacy-phase=4",
