@@ -2,8 +2,8 @@
 // fuxi (Xiaomi 13, SM8550) camera bring-up probe v4.
 //
 // Register values marked [UP] come from the upstream Linux drivers:
-//   drivers/clk/qcom/camcc-sm8550.c      CAMCC block (base 0x0AD00000)
-//   drivers/i2c/busses/i2c-qcom-cci.c    CCI block (base 0x0AC4C000)
+//   drivers/clk/qcom/camcc-sm8550.c      CAMCC block (base 0x0ADE0000, DT clock-controller@ade0000)
+//   drivers/i2c/busses/i2c-qcom-cci.c    CCI block (base 0x0AC15000, DT qcom,cci0@ac15000)
 // Values marked [DT] come from the stock fuxi device tree.
 //
 // Stages (`fuxi-camera=<n>`):
