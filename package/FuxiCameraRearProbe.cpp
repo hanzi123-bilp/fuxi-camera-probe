@@ -299,6 +299,50 @@ extern "C" int native_camera_probe(void)
     uint8_t *db = nullptr;   // cmd-db copy, allocated in stage 3 (keeps the kernel __DATA small)
     bool have_db = false;
 
+    // ---- diagnostic sub-stages for the stage-1 reads (fuxi-camera=20..30) -------
+    // Each value runs exactly one step and then panics with the rows, so the boot
+    // argument itself identifies which step hit the platform error.
+    if (requested >= 20) {
+        if (requested == 20) {
+            setRow(0, "20 noop");
+        } else if (requested == 21) {
+            setRow(0, "21 map phy2 %s", mapRegion(kFuxiCsiphy2Base, kFuxiCsiphyWindow, csiphy) ? "ok" : "FAIL");
+        } else if (requested == 22) {
+            setRow(0, "22 map cc %s", mapRegion(kFuxiCamccBase, kFuxiCamccWindow, camcc) ? "ok" : "FAIL");
+        } else if (requested == 23) {
+            setRow(0, "23 map cci %s", mapRegion(kFuxiCciBase, kFuxiCciWindow, cci) ? "ok" : "FAIL");
+        } else if (requested == 24) {
+            const bool a = mapRegion(kFuxiCsiphy2Base, kFuxiCsiphyWindow, csiphy);
+            const bool b = mapRegion(kFuxiCamccBase, kFuxiCamccWindow, camcc);
+            const bool d = mapRegion(kFuxiCciBase, kFuxiCciWindow, cci);
+            setRow(0, "24 map phy2=%d cc=%d cci=%d", a, b, d);
+        } else if (requested == 25) {
+            const bool a = mapRegion(kFuxiCsiphy2Base, kFuxiCsiphyWindow, csiphy);
+            setRow(0, "25 map phy2=%d", a);
+            if (a) setRow(1, "25 phy2[0]=%08x", rd32(csiphy.va, 0x000));
+        } else if (requested == 26) {
+            const bool a = mapRegion(kFuxiCsiphy2Base, kFuxiCsiphyWindow, csiphy);
+            setRow(0, "26 map phy2=%d", a);
+            if (a) setRow(1, "26 phy2[0]=%08x phy2[4]=%08x", rd32(csiphy.va, 0x000), rd32(csiphy.va, 0x004));
+        } else if (requested == 27) {
+            const bool b = mapRegion(kFuxiCamccBase, kFuxiCamccWindow, camcc);
+            setRow(0, "27 map cc=%d", b);
+            if (b) setRow(1, "27 cc[0]=%08x", rd32(camcc.va, 0x000));
+        } else if (requested == 28) {
+            const bool d = mapRegion(kFuxiCciBase, kFuxiCciWindow, cci);
+            setRow(0, "28 map cci=%d", d);
+            if (d) setRow(1, "28 cci_irq=%08x", rd32(cci.va, kCciIrqStatus0));
+        } else if (requested == 29) {
+            setRow(0, "29 map tlmm %s", mapRegion(kFuxiTlmmBase, kFuxiTlmmWindow, tlmm) ? "ok" : "FAIL");
+        } else if (requested == 30) {
+            const bool a = mapRegion(kFuxiTlmmBase, kFuxiTlmmWindow, tlmm);
+            setRow(0, "30 map tlmm=%d", a);
+            if (a) setRow(1, "30 mclk2=%08x rst2=%08x", rd32(tlmm.va, 0x1000u * kFuxiMclk2Gpio), rd32(tlmm.va, 0x1000u * kFuxiReset2Gpio));
+        }
+        setRow(3, "sub %d done", requested);
+        goto done;
+    }
+
     // ---- stage 1 ---------------------------------------------------------------
     if (!mapRegion(kFuxiCsiphy2Base, kFuxiCsiphyWindow, csiphy) ||
         !mapRegion(kFuxiCamccBase, kFuxiCamccWindow, camcc) ||
