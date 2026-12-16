@@ -20,16 +20,17 @@
 static constexpr uint64_t kFuxiCsiphy2Base = 0x0ACE8000ULL;
 static constexpr uint64_t kFuxiCsiphyWindow = 0x2000ULL;
 
-// CAMCC: DT node compatible "qcom,kalama-camcc-v2". SM8550 maps the camera clock
-// controller at 0x0AD00000; the camera MCLK2 branch used by cam-sensor0 lives here.
-// UNVERIFIED: confirm the base with a read of CAMCC_HW_VERSION before relying on it.
-static constexpr uint64_t kFuxiCamccBase = 0x0AD00000ULL;
-static constexpr uint64_t kFuxiCamccWindow = 0x10000ULL;
+// CAMCC: DT node "clock-controller@ade0000" (compatible "qcom,kalama-camcc-v2"),
+// reg = <0xade0000 0x20000> in the stock fuxi device tree. The camera MCLK2
+// branch used by cam-sensor0 lives here (clock id 0x63).
+static constexpr uint64_t kFuxiCamccBase = 0x0ADE0000ULL;
+static constexpr uint64_t kFuxiCamccWindow = 0x20000ULL;
 
 // CCI (camera control interface, the I2C master the sensors sit on).
-// UNVERIFIED: SM8550 maps CCI at 0x0AC4C000. Read CCI_HW_VERSION first.
-static constexpr uint64_t kFuxiCciBase = 0x0AC4C000ULL;
-static constexpr uint64_t kFuxiCciWindow = 0x8000ULL;
+// DT node "qcom,cci0@ac15000" (reg = <0xac15000 0x1000>); cam-sensor0 sits on
+// this controller with cci-master = 1.
+static constexpr uint64_t kFuxiCciBase = 0x0AC15000ULL;
+static constexpr uint64_t kFuxiCciWindow = 0x1000ULL;
 
 // --- Sensor 0 (main, rear) --------------------------------------------------------
 // DT node "qcom,cam-sensor0":
